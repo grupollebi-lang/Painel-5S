@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel 5S · Grupo LLE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<script>
+  (function(){var t=null;try{t=localStorage.getItem('lle-tema')}catch(e){}
+  if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro'}
+  document.documentElement.setAttribute('data-tema',t);})();
+</script>
+<style>
+:root{
+  --navy:#0F1F46;--azul:#007CC4;--amarelo:#F6BF13;--verde:#0F8C3B;--vermelho:#C0392B;
+  --azul-claro:#C8DCF0;--zebra:#F2F6FB;--borda:#D0D0D0;--branco:#FFFFFF;
+  --fundo:var(--zebra);--painel:var(--branco);--texto:var(--navy);--topo:var(--branco);
+  --linha-par:var(--zebra);--hover:var(--azul-claro);--grade:var(--borda);--campo:var(--branco);
+  --suave:.72;
+}
+[data-tema="escuro"]{
+  --fundo:var(--navy);--painel:rgba(255,255,255,.07);--texto:var(--branco);--topo:#152754;
+  --linha-par:rgba(255,255,255,.04);--hover:rgba(200,220,240,.16);--grade:rgba(208,208,208,.22);
+  --campo:rgba(255,255,255,.06);--borda:rgba(208,208,208,.28);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.45;background:var(--fundo);color:var(--texto)}
+:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+.suave{opacity:var(--suave)}
+/* Topo */
+.topo{background:var(--topo);border-bottom:3px solid var(--amarelo)}
+.topo-in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{height:44px;width:auto;display:block}
+[data-tema="escuro"] .logo{filter:brightness(0) invert(1)}
+.divisoria{width:1px;height:36px;background:var(--borda)}
+.sistema b{display:block;font-size:17px}
+.sistema span{font-size:13px;opacity:var(--suave)}
+.topo-dir{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.status-base{display:flex;align-items:center;gap:6px;font-size:13px}
+.ponto{width:9px;height:9px;border-radius:50%;background:var(--verde)}
+.ponto.alerta{background:var(--amarelo)}.ponto.erro{background:var(--vermelho)}
+.seg{display:inline-flex;border:1px solid var(--borda);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-weight:700;font-size:14px;height:34px;padding:0 14px;border:0;background:transparent;color:var(--texto);cursor:pointer}
+.seg button+button{border-left:1px solid var(--borda)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--branco)}
+[data-tema="escuro"] .seg button[aria-pressed="true"]{background:var(--azul)}
+/* Abas */
+.abas{background:var(--navy);border-bottom:1px solid rgba(255,255,255,.08)}
+.abas-in{max-width:1280px;margin:0 auto;padding:0 16px;display:flex;overflow-x:auto;scrollbar-width:thin}
+.aba{font:inherit;font-weight:700;color:var(--branco);opacity:.72;background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px 9px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.aba[aria-selected="true"]{opacity:1;border-bottom-color:var(--amarelo)}
+.pilula{background:var(--vermelho);color:var(--branco);font-size:12px;border-radius:10px;padding:0 7px;line-height:18px}
+/* Conteúdo */
+main{max-width:1280px;margin:0 auto;padding:20px 16px 40px}
+.cab{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.cab h1{font-size:26px;line-height:1.2}
+.cab p{opacity:var(--suave)}
+.cab .acoes{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;height:38px;padding:0 16px;border-radius:6px;border:1px solid var(--borda);background:transparent;color:var(--texto);cursor:pointer}
+.btn:hover{background:var(--hover)}
+.btn.primario{background:var(--navy);border-color:var(--navy);color:var(--branco)}
+.btn.pequeno{height:30px;padding:0 10px;font-size:13px}
+.painel{background:var(--painel);border:1px solid var(--borda);border-radius:10px;padding:16px;margin-bottom:16px}
+.painel h2{font-size:17px;margin-bottom:2px}
+.painel .sub{font-size:13px;opacity:var(--suave);margin-bottom:12px}
+.painel-cab{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.painel-cab .dir{margin-left:auto}
+.filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.campo label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.campo select{width:100%;height:38px;border:1px solid var(--borda);border-radius:6px;background:var(--campo);color:var(--texto);font:inherit;padding:0 8px}
+[data-tema="escuro"] .campo select option{background:var(--navy)}
+.grade2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.grade2>.painel{margin-bottom:0}
+.bloco{margin-bottom:16px}
+/* Indicadores */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:var(--painel);border:1px solid var(--borda);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.kpi{padding:14px 16px;border-right:1px solid var(--borda);border-bottom:1px solid var(--borda);margin:0 -1px -1px 0}
+.kpi .rot{font-size:13px;font-weight:700;opacity:var(--suave)}
+.kpi .val{font-size:24px;font-weight:700;line-height:1.3}
+.kpi .var{font-size:13px}
+.pos{color:var(--verde)}.neg{color:var(--vermelho)}.atn{color:var(--amarelo)}
+[data-tema="escuro"] .pos{color:#4fc07a}
+/* Avisos */
+.aviso{border:1px solid var(--borda);border-left:4px solid var(--azul);border-radius:6px;padding:10px 14px;margin-bottom:16px;background:var(--painel)}
+.aviso b{display:block}
+.aviso.sucesso{border-left-color:var(--verde)}.aviso.atencao{border-left-color:var(--amarelo)}.aviso.erro{border-left-color:var(--vermelho)}
+/* Etiquetas */
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:10px;padding:1px 9px;color:var(--branco);white-space:nowrap}
+.tag.verde{background:var(--verde)}.tag.amarelo{background:var(--amarelo);color:var(--navy)}.tag.vermelho{background:var(--vermelho)}.tag.azul{background:var(--azul)}.tag.navy{background:var(--navy)}
+/* Cartões de avaliação */
+.cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.cartao{border:1px solid var(--borda);border-left:4px solid var(--borda);border-radius:8px;padding:12px;background:var(--painel)}
+.cartao.verde{border-left-color:var(--verde)}.cartao.amarelo{border-left-color:var(--amarelo)}.cartao.vermelho{border-left-color:var(--vermelho)}
+.cartao .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cartao .nota{font-size:22px;font-weight:700}
+.cartao .det{font-size:13px;margin-top:4px}
+/* Top 3 */
+.top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.top3 .item{border:1px solid var(--borda);border-top:4px solid var(--vermelho);border-radius:8px;padding:12px}
+.top3 .item:nth-child(2){border-top-color:var(--amarelo)}.top3 .item:nth-child(3){border-top-color:var(--azul)}
+.top3 .pos-n{font-size:13px;font-weight:700;opacity:var(--suave)}
+.top3 .num{font-size:24px;font-weight:700}
+/* Tabelas */
+.tabela-wrap{overflow-x:auto;border:1px solid var(--borda);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--navy);color:var(--branco);font-weight:700;text-align:center;padding:9px 10px;white-space:nowrap}
+td{padding:8px 10px;border-top:1px solid var(--borda);text-align:center}
+td.txt,th.txt{text-align:left}
+tbody tr:nth-child(even){background:var(--linha-par)}
+tbody tr:hover{background:var(--hover)}
+tr.total td{background:var(--amarelo);color:var(--navy);font-weight:700}
+tr.total:hover td{background:var(--amarelo)}
+a{color:var(--azul)}
+[data-tema="escuro"] a{color:#5fb3e6}
+.rodape-tab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:13px;flex-wrap:wrap}
+.pag{display:flex;gap:4px;flex-wrap:wrap}
+.pag button{font:inherit;font-size:13px;font-weight:700;min-width:32px;height:30px;border:1px solid var(--borda);border-radius:6px;background:transparent;color:var(--texto);cursor:pointer}
+.pag button[aria-current="true"]{background:var(--navy);color:var(--branco);border-color:var(--navy)}
+.calor td{font-weight:700;font-size:13px}.calor td.txt{min-width:210px;font-weight:400}
+/* Gráficos */
+.graf{width:100%;height:auto;display:block}
+.graf text{fill:var(--texto);font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+.graf .eixo{font-size:12px;opacity:.72}
+.graf .gl{stroke:var(--grade);stroke-width:1}
+.ampliar{cursor:zoom-in}
+.dica{font-size:12px;opacity:var(--suave);margin-top:6px}
+/* Barras horizontais em HTML */
+.barras .lin{display:grid;grid-template-columns:minmax(120px,240px) 1fr 110px;gap:10px;align-items:center;margin-bottom:6px;font-size:14px}
+.barras .trilho{height:20px;background:var(--linha-par);border-radius:4px;overflow:hidden;border:1px solid var(--borda)}
+.barras .enc{height:100%}
+.barras .v{font-weight:700;text-align:right}
+@media(max-width:560px){.barras .lin{grid-template-columns:1fr 70px}.barras .trilho{grid-column:1 / -1;grid-row:2}}
+/* Lista de setores */
+.setores{display:grid;gap:8px}
+.setor{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--borda);border-left:4px solid var(--borda);border-radius:8px;padding:10px 12px;flex-wrap:wrap}
+.setor.verde{border-left-color:var(--verde)}.setor.amarelo{border-left-color:var(--amarelo)}.setor.vermelho{border-left-color:var(--vermelho)}
+.setor .nome{font-weight:700}
+.setor .st{font-size:13px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.setor .pc{font-size:18px;font-weight:700}
+/* Vazio */
+.vazio{border:2px dashed var(--borda);border-radius:10px;padding:28px;text-align:center}
+.vazio p{margin-bottom:12px}
+/* Janela */
+.janela-fundo{position:fixed;inset:0;background:rgba(15,31,70,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.janela-fundo.aberta{display:flex}
+.janela{background:var(--fundo);border-radius:10px;max-width:1100px;width:100%;max-height:92vh;overflow:auto;border:1px solid var(--borda)}
+.janela-cab{background:var(--navy);color:var(--branco);display:flex;justify-content:space-between;align-items:center;padding:10px 14px;position:sticky;top:0}
+.janela-cab button{background:none;border:0;color:var(--branco);font-size:24px;line-height:1;cursor:pointer;width:34px;height:34px}
+.janela-corpo{padding:16px;background:var(--painel)}
+/* Notificação */
+.notif{position:fixed;right:16px;bottom:16px;background:var(--navy);color:var(--branco);border-left:4px solid var(--verde);border-radius:6px;padding:10px 16px;font-weight:700;display:none;z-index:60}
+.notif.vis{display:block}
+.oculto{display:none!important}
+@media(max-width:700px){.divisoria{display:none}.topo-dir{margin-left:0;width:100%;justify-content:space-between}.cab .acoes{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <img class="logo" alt="Grupo LLE" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMMAAABYCAMAAAB/ALMYAAAAkFBMVEUAAAD6+/n0sCAKG0gEXPcOijrx+PAADztKVW71354BPffs8dhjY2T1ymSsrrA2Q2EljkyPlaNilt5RoW5mbXu02N/187Gx2+jxu0drc4sSEmxxsoqwseBncYiPl6hcp6eRyKZubq1udIaKsuSh0bSu4K58fP9Odth8hZP//39SWm4AAP+xt8iZs983Ql+dy+XERS7+AAAAMHRSTlMADf79/v5c/ujt/pkD/wnq/mTz/U+iBA7/pAPtCtCVA9IGV9WzBgL5ZwKfAVimtc/wjTvtAAAMb0lEQVR42tVcC1vivBLOLFjKthYK0goiCAoq6u7//3dnbmlTSIKe5TxH8+3Htk0veTO3dybtGvOVBgD0U9Ff7THzwxpQM5Bgo43X6scBwD8VAsiG19fXw6HJQMTwg0SBE68IfnG7vR5mCYhkfgwE/D8ZWgTcEAWYH2UQhOD2V7ddD5OfAAIaGVwfIyCNGnaU6RvqlbghdkUdJWrbUM8x39YurC/N/Ahuh2gQBQsKXuGb+ihRogAC9K8J6FlgOhvfCEEVRYCeFaOc6BBI0DPfTaHiMqAIpxNPZ1HLWCyfAgH7PF/kuWwXOW4tCr0wL4pCtnCDz8g3Gzy5cG68N2aRbz4X0EwYgcjAuEHjmmCcsQkWVrOXF+5ewQ7Ew9Ga/qMjkSepNzoKaEdaZE2gGzSkL6JRdOeaLitvbl7eecy4/bJ9KXkHdlCUZZnT7eG9fC9oLElZbrfar8SzXK22JZgi/BC6LjsNaI4MIIiT+6OSKAys0h63tMR93e715uyjaXfJZ+FWSm5Pu0dz0VyA1UiufocYwQ6YgdoBqBL5cTLImDK9p73BYMD/M4ZBj7axpTxy3C14sHh0BDncD6QbUdQmx2ff9/gK/F1BQF1NEkaQkB0I0QsEbsYQNbT3Hj1eplanu3d/n9LR1FgMJBGc7RFeck9Tfk9nCch7ujjl/V4JhZdXhAMaqnr1ijd/jYQ9xgkQsjgwyQgHO2JtLEud+BHufBAocDH0qEMwlHgzvA7/Nque7NOJDMq5N0TDwe3QJGADt4njbPm4Wk3nMaQaI+sTcjEA3uexNrpEclAMeGCL59Lg59K/MrAxCW2VXwxonAKdD9wVWNuDN2NeFY8A2ZAYyAzQ3Rc4DrAY9kUXw5tiMIoBllWJ/QfzziqI2BcMKnWFYKLhIFFHVMQQGCsD0LCXJapVjrddsVrn0MQKIEsANoRBq0suBhzqFiOJyIF+72mSNgrHpXbxcFAxqzuDUxx4IylKWU1Ht7DN2YnmClbkMCB7mOvgvBis/yoFkVlTbECjH4ySFkMSDQcat+NnNVHDxakZaytw8ic3JA/28akeSdMRy8d4MDDq0ogJ89klCoHvhZJ7txBCblLCQQVNJhrBWRmtGRyfJZ6qwaAWOucQ0VMM7P5RCrUfw0BCiJjLoMXQczBkw6CbVOfCrug2Yu8VhLO9Juophhs1SFZnPiI7ZRvj9l05MMa05Ig3wDlYEO9zdQl8vvJWswOhNME87tqeVWHkgKC5O4kFWybyoIKmVDGM3gvDuqSQgPhd4mBI0/RA/GiBewO0JyB7SCSitBypO82MgAZmzoSD7JNBQwWRm5JnH9QRWQwSNxrTpXu+Jeo6adTver14J2ZRBchma2od/iaOPre8Lh4OKA/Fc5MzYa95Ek3eivh/i4FoEQ/uACIoVKpcfanI4QWKAnIJ87ibQL6QoDh3fauSuGtyiBLQlBhHw4E1FjgTNJwcYC48x5UD/UXTTnzJ2NnVmCe+FTHYSHNvHRhFmhGAm5jIT5JlgoDia34mcFt/Gg8aau7NdLENp/PVqudisDFOlCldET3nsWpEWGjWhFZATnZVMns19niXdtNWJfQgPjZOpStzFkHh0j+i3kT6xBfZwDwizbX0ZyW8ln5KGg7Zw4tZN9mH9tM9NOA3cboG4dUVVI19xALaK58XPctOhpNAsj85WG8pMY7kAMolIN+wknBvyUMkb/piUzbkSVCO9IS5o6bADLajt+cCt6W5UQTKnLJjk4By/ge95Z95WdB0/TkcWCMPsrGE9wP2pnOQWS4PhwMbdJsHzlN1th1GnJgZCb4VTdwOmvLlr5gMcrrvdDyePiVO7g+wtviMGmqXrhfWVdRNdtAphxZaVQSn1IF7szt80kPC18lB3/iuh43DAoAsGvZQORHBw/SK2vgBagfDq46tUC7cqInZ8FlSkik09EPRzafw6Ka5uj32NDb0pOlDxuN7E9F0aYMN3CaK4NbmEFWL4Gp8NZ4dFwq6lebuMgacLcC8vR0fTvRZV1dTdOewzjnfpMDbDFQzUVvViyMQLv/Q3BXbnT8x9WM4TfFPOrsHyHDG7cOmd6TLO2ew17e3TUgWyOfCHl34NHVuirdNIhhMdIDxUqRl3u6EoeSPUJhhUxSLB24OGpUHAW6PTePhMe+ktt57BpWvqXnqfaT+eA02vna93/NdWjc6lec4KMhJ7azb4N/K8rp4xg27UxmMBYM+sIIvTfE5mfnlcCQLDARVQyrO5HE7mpG/d+whug11adcmjVglTxLwDBPdV13XHttQ+onXUTjGs5bLpa7eiBO4u7ryoJglnWL8uZCMkEkG6KV9d3tq1iiEzGmMPqpi2rplCptuV+6UNJ2W2hoZ8tlpZ+LGDQrgZERheJM9SZgZKwkhgADvZFr2nUpqOTrBQKmblCVPF2NsV6c5dT7Iph7xU8D4m7QL6YlHCpqv2iTIj2D6RKwBOmUBzUNP5DDwd+39cuD6n7T1iRm2z38Ql+Sl2DbsVRaB8SJI3IW6NoH2ySHW5cdQ2zPWrTM5gmJ0DAWcoLh2C5MnCMbjBkGXTF4QA5HzZSdxOCcLcQ0U9BoEb7aMn5mTS8eODMBcCgNWm+dOKxxOYpjbBkzSothpxmqaxTf2vMe0ontVAV8a6FkMaZRzsCx8KMauLCr18KA02SIYj48umWqZ0uzRk18MQ1vIMIv1kevaL21hIC4LmXrTFmT8MkB3SpG+IdxvcDkM+XGPOJ26titxLYpTJIqCEgBOQ3eMwB8QbN2p3lihOYXuf8MAJ8Gd/q751TD24WqiflmgftDY1jaPEgRjHwLJz3Fqko/nfv/5A+zDLoChba4ZZJOJmSC3oAdrinM39cvijqIyPyHgxyQo0wOwbJLMnvu/sfUfHa5xIXtwtamG2aRPbUJReU+PX7P78So6MtAs4okZgUwDLtDijX/jjX/jfx+ajf6zX4Ju4/msIREIigLrCjbl95urITrosfyxpVhrcqiK4Df9IRATKsxfIsalTis1OVjC337bGMUGlMIFTBaDd4BWcD0a38ZYtAhIk+g/A8tL2ENvYKtP+HMgQs8EYtLvH6EQJ+VF4Tf2hhjtWInIwvoydpIC/ZAyGbgwX7oxhVbtTb9/hAI1fqn5RUgWXgQFcElIEKgQfqtCfYCs2F4WA80XKu8JBkEh3lErFOOTSOwJgNbMkok1AgVBoiBdujiGgy5qAUz6p23ymLG9ayB4isqCEewkHkD26NjB70YUEy3r/TOG0Z+mHV6MBO0lfPR9zTxSqcmSzjAKh9ai/iUtggYAHZkkF+dLnWQbn+tHMSFy+haVRaNFUiF5fBYV6rP+NAieZ9CUZv4dw8IypmaDRjibBFHQvWotfJ6iGCMCWqJhXyQI3MGLNSPTYDW7ENcIvkIcQtGfzMBZ7Zp1sjUN2SD1YUXQ77dGQIb9/JG47799CkPv6xjIY8RQNDVUzHfaAM3UjgjgnmrMHxaBxgP56SNROqkHy0AHl5WD+sSYLDhgiEYpNWdyqvVzF0G/71jzR3L8BvL/CgM9pmaWeV4WQs2nTO1qOeBeZu1BnRHed/nqHyhhWFBj68SlXvuSgOgSvi8qy4XFkgmMkwPZtlhsupmuEE2UhYmgsEyRKoYF+/uNRwnFufYfCfbyuNjVwdCdx6Urh+41DoZAPg3NSy/LGIq/iWZ7O11N2puAAooMnBdWfbWZXvnCDd8FLfEH7Louv7mxLfF10VL7wK2sYZfTnLpVZ6k9C6L4aKy7FrFlIQSc71Wet9jdl0zcNgp20Sp1EboKQjXzJIvIQgtGVJ0OIphFlnXCGPIghjwEr1dH3tLNHgPmPWE1p1fxvAjQqCe6nlbB1zBsTGCg+F5TAF772sypo63JbKMowghm7XLt1zAUuzyIoeC3mTxygNB7xjYXDaPIHv0IkBhxLhv+iiBU/U158rxd9xBGDkFBcKVgE0ERRGA20HyQErp/ebO9cdt2i/t8HXadtO1WvnQpt80BpzeIwa4r8crUp1FQEQnfpjj7gVPsZfnoZ1X/1RIq+89PongmK1l8ar2Qvt44bdJ12haa5+QmeNUZEDXGqU+gIARkCN/106w6RmpVixLlhPA9P7Dkr29iKFiL5O0/+MafilL1OkTNH9uKxme/aPo/yIE9xmJjfCgmdlHCvgrxvb/bXZyy1En2476fJu/voJhkbV70gz7E11KqLRYsavhh/6AA2I/bEMWkyUV/lhwUx17ToDcA+GH/nkDLWtj9LOGbfPT9HxxT++hEL/e+AAAAAElFTkSuQmCC">
+    <div class="divisoria" aria-hidden="true"></div>
+    <div class="sistema"><b>Painel 5S</b><span>FOR-5S-001 · Check list 5S – Avaliação diária · CD Xerém</span></div>
+    <div class="topo-dir">
+      <div class="status-base" id="statusBase" aria-live="polite"><span class="ponto alerta"></span><span>Lendo a base…</span></div>
+      <div class="seg" role="group" aria-label="Tema">
+        <button type="button" data-tema-btn="claro">Claro</button>
+        <button type="button" data-tema-btn="escuro">Escuro</button>
+      </div>
+    </div>
+  </div>
+</header>
+<nav class="abas" aria-label="Abas principais"><div class="abas-in" role="tablist" id="abas"></div></nav>
+<main>
+  <div class="cab">
+    <div><h1 id="titulo">Hoje</h1><p id="frase"></p></div>
+    <div class="acoes"><button class="btn" id="btnLimpar" type="button">Limpar filtros</button></div>
+  </div>
+  <div id="avisos"></div>
+  <section class="painel" id="painelFiltros" aria-label="Filtros">
+    <div class="filtros">
+      <div class="campo"><label for="fMes">Período</label><select id="fMes"></select></div>
+      <div class="campo"><label for="fTipo">Tipo de área</label><select id="fTipo"></select></div>
+      <div class="campo"><label for="fArea">Área</label><select id="fArea"></select></div>
+      <div class="campo"><label for="fAval">Avaliador</label><select id="fAval"></select></div>
+    </div>
+  </section>
+  <div id="conteudo"></div>
+</main>
+<div class="janela-fundo" id="janela" aria-hidden="true">
+  <div class="janela" role="dialog" aria-modal="true" aria-labelledby="janelaTit">
+    <div class="janela-cab"><b id="janelaTit"></b><button type="button" id="janelaFechar" aria-label="Fechar">&times;</button></div>
+    <div class="janela-corpo" id="janelaCorpo"></div>
+  </div>
+</div>
+<div class="notif" id="notif" role="status"></div>
+<script>
+/* ===================== Parâmetros ===================== */
+const CONFIG = {
+  // Fonte: data.json gerado pela GitHub Action a partir do board monday FOR-5S-001
+  urls: ['https://raw.githubusercontent.com/grupollebi-lang/Painel-5S/main/data.json', 'data.json'],
+  boardUrl: 'https://redeinov.monday.com/boards/18417522923/pulses/',
+  recarregarMin: 2,          // a página relê a base a cada 2 minutos
+  baseAtrasadaHoras: 3,      // aviso se a base não for atualizada há mais de 3 h
+  faixaVerde: 80,            // conformidade >= 80% = verde
+  faixaAmarela: 70,          // 70% a 79,99% = amarelo; abaixo = vermelho
+  desvioCritico: 15, desvioAtencao: 7, desvioBom: 1, // faixas do % desvio por critério (modelo)
+  porPagina: 20
+};
+const SIGLA = {'Ruas 1 e 2':'R1-2','Ruas 3 e 4':'R3-4','Ruas 5 e 6':'R5-6','Ruas 7 e 8':'R7-8','Ruas 9 e 10':'R9-10','Ruas 11 e 12':'R11-12','Ruas 13 e 14':'R13-14','Ruas 15 e 16':'R15-16','Ruas 17 e 18':'R17-18','Ruas 19 e 20':'R19-20','Ruas 21 e 22':'R21-22','Ruas 23 e 24':'R23-24','Ruas 25 e 26':'R25-26','Ruas 27 e 28':'R27-28','Docas 1 -10':'D1-10','Docas 11 - 20':'D11-20','Docas 21 - 24':'D21-24','Docas 25 - 35':'D25-35','Docas 36 - 40':'D36-40','Docas 37 - 48':'D37-48','Caixas de Água':'Cx Água','Área Externa':'Área Ext.','Carregamento de Baterias':'Baterias'};
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MES3 = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const DIAS = ['dom','seg','ter','qua','qui','sex','sáb'];
+
+/* ===================== Formatação ===================== */
+const nf0 = new Intl.NumberFormat('pt-BR');
+const nf2 = new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf1 = new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const int = v => v ? nf0.format(v) : '-';
+const pct = v => (v==null||isNaN(v)) ? '-' : nf2.format(v)+'%';
+const pp = v => (v>0?'+':'')+nf1.format(v)+' p.p.';
+const dBR = iso => iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
+const dDM = iso => iso.slice(8,10)+'/'+iso.slice(5,7);
+const mesRot = ym => MESES[+ym.slice(5,7)-1]+'/'+ym.slice(0,4);
+const mes3 = ym => MES3[+ym.slice(5,7)-1]+'/'+ym.slice(2,4);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sig = s => SIGLA[s]||s;
+const hojeISO = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const tipoArea = z => /^ruas/i.test(z)?'Ruas':/^docas/i.test(z)?'Docas':'Demais áreas';
+const ordArea = (a,b) => { const ta=tipoArea(a),tb=tipoArea(b); const o={'Ruas':0,'Docas':1,'Demais áreas':2};
+  if(ta!==tb) return o[ta]-o[tb]; const na=parseInt((a.match(/\d+/)||[999])[0]),nb=parseInt((b.match(/\d+/)||[999])[0]); return na-nb||a.localeCompare(b,'pt-BR'); };
+const nomeProprio = s => (s||'').trim().toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+
+/* ===================== Cálculo ===================== */
+// Conformidade = itens "Atende" / (itens "Atende" + "Não atende") x 100. "Não aplicável" fica fora da conta.
+let ITENS=[], AV=[], BASE=null;
+function prep(d){
+  ITENS=d.itens;
+  AV=d.avaliacoes.map(e=>{ const at=[...e.r].filter(x=>x==='A').length, nc=[...e.r].filter(x=>x==='N').length, na=[...e.r].filter(x=>x==='X').length;
+    return {...e, a:nomeProprio(e.a), dia:e.d.slice(0,10), h:e.d.slice(11,16), ym:e.d.slice(0,7), at, nc, na, conf: (at+nc)? at/(at+nc)*100 : null}; });
+}
+function est(l){
+  const at=l.reduce((t,e)=>t+e.at,0), nc=l.reduce((t,e)=>t+e.nc,0), na=l.reduce((t,e)=>t+e.na,0);
+  return {n:l.length, at, nc, na, conf:(at+nc)?at/(at+nc)*100:null, c100:l.filter(e=>e.nc===0).length, areas:new Set(l.map(e=>e.z)).size};
+}
+function porCriterio(l){
+  return ITENS.map((c,i)=>{ let at=0,nao=0,na=0; l.forEach(e=>{const x=e.r[i]; if(x==='A')at++; else if(x==='N')nao++; else if(x==='X')na++;});
+    return {c,i,at,nao,na,desvio:l.length?nao/l.length*100:0}; });
+}
+function porArea(l){ const m={}; l.forEach(e=>(m[e.z]=m[e.z]||[]).push(e));
+  return Object.entries(m).map(([z,ll])=>({z,...est(ll),ult:ll.reduce((u,e)=>e.d>u?e.d:u,'')})); }
+const corConf = v => v==null?'navy':v>=CONFIG.faixaVerde?'verde':v>=CONFIG.faixaAmarela?'amarelo':'vermelho';
+const varCor = {verde:'var(--verde)',amarelo:'var(--amarelo)',vermelho:'var(--vermelho)',navy:'var(--texto)'};
+const tagDesvio = v => v>=CONFIG.desvioCritico?'vermelho':v>=CONFIG.desvioAtencao?'amarelo':v>=CONFIG.desvioBom?'azul':'verde';
+function tendencia(cur,ant){
+  if(cur==null||ant==null) return {txt:'sem período anterior para comparar',cls:'suave'};
+  const d=cur-ant; if(Math.abs(d)<1) return {txt:'estável ('+pp(d)+')',cls:'suave'};
+  return d>0?{txt:'subindo ('+pp(d)+')',cls:'pos'}:{txt:'caindo ('+pp(d)+')',cls:'neg'};
+}
+
+/* ===================== Filtros ===================== */
+const F={mes:'',tipo:'',area:'',aval:''};
+function base(semMes){ return AV.filter(e=>(semMes||!F.mes||e.ym===F.mes)&&(!F.tipo||tipoArea(e.z)===F.tipo)&&(!F.area||e.z===F.area)&&(!F.aval||e.a===F.aval)); }
+function opcoes(sel,lista,todos,atual){ sel.innerHTML=`<option value="">${todos}</option>`+lista.map(([v,t])=>`<option value="${esc(v)}"${v===atual?' selected':''}>${esc(t)}</option>`).join(''); }
+function montarFiltros(){
+  const meses=[...new Set(AV.map(e=>e.ym))].sort().reverse();
+  opcoes(fMes,meses.map(m=>[m,mesRot(m)]),'Todo o histórico',F.mes);
+  opcoes(fTipo,['Ruas','Docas','Demais áreas'].map(t=>[t,t]),'Todos os tipos',F.tipo);
+  const areas=[...new Set(AV.filter(e=>!F.tipo||tipoArea(e.z)===F.tipo).map(e=>e.z))].sort(ordArea);
+  if(F.area&&!areas.includes(F.area)) F.area='';
+  opcoes(fArea,areas.map(a=>[a,a]),'Todas as áreas',F.area);
+  opcoes(fAval,[...new Set(AV.map(e=>e.a))].sort().map(a=>[a,a]),'Todos os avaliadores',F.aval);
+}
+
+/* ===================== Gráficos (SVG) ===================== */
+const GRAF={}; let gid=0;
+function quadro(titulo,svg){ const id='g'+(++gid); GRAF[id]={titulo,svg};
+  return `<div class="ampliar" role="button" tabindex="0" data-graf="${id}" aria-label="Ampliar gráfico ${esc(titulo)}">${svg}</div><p class="dica">Clique no gráfico para ampliar.</p>`; }
+function graficoLinha(pts){
+  if(!pts.length) return '<p class="suave">Sem avaliações no período.</p>';
+  const W=1100,H=380,x0=56,x1=1080,y0=300,top=36;
+  const vals=pts.map(p=>p.v).filter(v=>v!=null); const lo=Math.max(0,Math.floor((Math.min(...vals,CONFIG.faixaVerde)-10)/10)*10), hi=100;
+  const y=v=>y0-(v-lo)/(hi-lo)*(y0-top); const n=pts.length, x=i=>n>1?x0+30+i*(x1-x0-60)/(n-1):(x0+x1)/2;
+  let g=`<svg class="graf" viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let t=lo;t<=hi;t+=10) g+=`<line class="gl" x1="${x0}" x2="${x1}" y1="${y(t)}" y2="${y(t)}"/><text class="eixo" x="${x0-8}" y="${y(t)+4}" text-anchor="end">${t}%</text>`;
+  g+=`<line x1="${x0}" x2="${x1}" y1="${y(CONFIG.faixaVerde)}" y2="${y(CONFIG.faixaVerde)}" style="stroke:var(--verde)" stroke-dasharray="6 5" stroke-width="1.5"/><text x="${x1}" y="${y(CONFIG.faixaVerde)-6}" text-anchor="end" font-size="12" style="fill:var(--verde)" font-weight="700">Referência ${CONFIG.faixaVerde}%</text>`;
+  const seg=pts.map((p,i)=>p.v==null?null:x(i)+','+y(p.v)).filter(Boolean).join(' ');
+  g+=`<polyline points="${seg}" fill="none" style="stroke:var(--azul)" stroke-width="3" stroke-linejoin="round"/>`;
+  const rot=n>14, cada=Math.ceil(n/31);
+  pts.forEach((p,i)=>{ if(p.v==null) return; const c=varCor[corConf(p.v)];
+    g+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="${n>40?3.5:6}" style="fill:${c};stroke:var(--painel)" stroke-width="2"><title>${esc(p.rot)}: ${pct(p.v)} (${esc(p.sub)})</title></circle>`;
+    if(n<=20) g+=`<text x="${x(i)}" y="${y(p.v)-11}" text-anchor="middle" font-size="12" font-weight="700">${nf1.format(p.v)}%</text>`;
+    if(i%cada===0) g+=`<text class="eixo" x="${x(i)}" y="${y0+18}" text-anchor="${rot?'end':'middle'}" ${rot?`transform="rotate(-45 ${x(i)} ${y0+18})"`:''}>${esc(p.rot)}</text>`;
+    if(!rot&&p.sub) g+=`<text class="eixo" x="${x(i)}" y="${y0+34}" text-anchor="middle">${esc(p.sub)}</text>`; });
+  return g+'</svg>';
+}
+function graficoSetores(l){
+  const ss=porArea(l).filter(s=>s.conf!=null).sort((a,b)=>b.conf-a.conf);
+  if(!ss.length) return '<p class="suave">Sem avaliações no período.</p>';
+  const W=1100,H=380,x0=50,x1=1080,y0=290,top=30, st=(x1-x0)/ss.length, bw=Math.min(34,st-6), y=v=>y0-v/100*(y0-top);
+  let g=`<svg class="graf" viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let t=0;t<=100;t+=20) g+=`<line class="gl" x1="${x0}" x2="${x1}" y1="${y(t)}" y2="${y(t)}"/><text class="eixo" x="${x0-8}" y="${y(t)+4}" text-anchor="end">${t}%</text>`;
+  [[CONFIG.faixaVerde,'--verde'],[CONFIG.faixaAmarela,'--amarelo']].forEach(([v,c])=>g+=`<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(${c})" stroke-dasharray="5 5" stroke-width="1.5"/>`);
+  ss.forEach((s,i)=>{ const cx=x0+st*i+st/2, yy=y(s.conf);
+    g+=`<rect x="${cx-bw/2}" y="${yy}" width="${bw}" height="${y0-yy}" rx="2" style="fill:${varCor[corConf(s.conf)]}"><title>${esc(s.z)}: ${pct(s.conf)} · ${s.n} avaliações</title></rect>`;
+    g+=`<text x="${cx}" y="${yy-5}" text-anchor="middle" font-size="11" font-weight="700">${Math.round(s.conf)}</text>`;
+    g+=`<text class="eixo" x="${cx}" y="${y0+14}" text-anchor="end" transform="rotate(-45 ${cx} ${y0+14})">${esc(sig(s.z))}</text>`; });
+  return g+'</svg>';
+}
+function barrasCriterio(l,top){
+  const cs=porCriterio(l).filter(c=>c.nao>0).sort((a,b)=>b.nao-a.nao).slice(0,top||20);
+  if(!cs.length) return '<p class="suave">Nenhuma não conformidade no período.</p>';
+  const tot=cs.reduce((t,c)=>t+c.nao,0)||1, max=cs[0].nao;
+  return '<div class="barras">'+cs.map(c=>{const sh=c.nao/est(l).nc*100;
+    return `<div class="lin"><span>${esc(c.c)}</span><div class="trilho"><div class="enc" style="width:${c.nao/max*100}%;background:${sh>=10?'var(--vermelho)':sh>=5?'var(--amarelo)':'var(--azul)'}"></div></div><span class="v">${int(c.nao)} (${nf1.format(sh)}%)</span></div>`;}).join('')+'</div>';
+}
+function graficoPareto(l){
+  const cs=porCriterio(l).filter(c=>c.nao>0).sort((a,b)=>b.nao-a.nao).slice(0,10);
+  if(!cs.length) return '<p class="suave">Nenhuma não conformidade no período.</p>';
+  const tot=porCriterio(l).reduce((t,c)=>t+c.nao,0);
+  const W=1100,H=420,x0=150,x1=1040,y0=270,top=30, st=(x1-x0)/cs.length, bw=Math.min(60,st-14), max=cs[0].nao;
+  const y=v=>y0-v/max*(y0-top), yp=p=>y0-p/100*(y0-top);
+  let g=`<svg class="graf" viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let t=0;t<=100;t+=20) g+=`<line class="gl" x1="${x0}" x2="${x1}" y1="${yp(t)}" y2="${yp(t)}"/><text class="eixo" x="${x1+8}" y="${yp(t)+4}">${t}%</text><text class="eixo" x="${x0-8}" y="${yp(t)+4}" text-anchor="end">${Math.round(max*t/100)}</text>`;
+  let ac=0; const pts=[];
+  cs.forEach((c,i)=>{ const cx=x0+st*i+st/2; ac+=c.nao; const p=ac/tot*100; pts.push([cx,yp(p),p]);
+    g+=`<rect x="${cx-bw/2}" y="${y(c.nao)}" width="${bw}" height="${y0-y(c.nao)}" rx="2" style="fill:var(--azul)"><title>${esc(c.c)}: ${c.nao}</title></rect><text x="${cx}" y="${y(c.nao)-5}" text-anchor="middle" font-size="12" font-weight="700">${c.nao}</text>`;
+    g+=`<text class="eixo" x="${cx}" y="${y0+14}" text-anchor="end" transform="rotate(-35 ${cx} ${y0+14})">${esc(c.c)}</text>`; });
+  g+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" style="stroke:var(--amarelo)" stroke-width="3"/>`;
+  pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" style="fill:var(--amarelo)"><title>Acumulado: ${pct(p[2])}</title></circle>`);
+  g+=`<line x1="${x0}" x2="${x1}" y1="${yp(80)}" y2="${yp(80)}" style="stroke:var(--vermelho)" stroke-dasharray="5 5" stroke-width="1.5"/>`;
+  return g+'</svg>';
+}
+function graficoSemana(l){
+  const c=[0,0,0,0,0,0,0]; l.forEach(e=>c[new Date(e.dia+'T12:00').getDay()]++);
+  const ord=[1,2,3,4,5,6,0], max=Math.max(1,...c);
+  const W=1100,H=260,x0=40,x1=1080,y0=220,top=24, st=(x1-x0)/7, bw=Math.min(80,st-20), y=v=>y0-v/max*(y0-top);
+  let g=`<svg class="graf" viewBox="0 0 ${W} ${H}" role="img"><line class="gl" x1="${x0}" x2="${x1}" y1="${y0}" y2="${y0}"/>`;
+  ord.forEach((d,i)=>{const cx=x0+st*i+st/2; g+=`<rect x="${cx-bw/2}" y="${y(c[d])}" width="${bw}" height="${y0-y(c[d])}" rx="2" style="fill:var(--azul)"/><text x="${cx}" y="${y(c[d])-5}" text-anchor="middle" font-size="13" font-weight="700">${int(c[d])}</text><text class="eixo" x="${cx}" y="${y0+18}" text-anchor="middle">${DIAS[d]}</text>`;});
+  return g+'</svg>';
+}
+
+/* ===================== Blocos ===================== */
+function kpis(l,ant,rotAnt){
+  const s=est(l), a=ant?est(ant):null, tr=tendencia(s.conf,a&&a.conf);
+  const dif=(v,va,inv)=>{ if(va==null||!a) return ''; const d=v-va; if(!d) return '<span class="suave">igual</span>'; const bom=inv?d<0:d>0; return `<span class="${bom?'pos':'neg'}">${d>0?'+':''}${nf0.format(d)}</span>`; };
+  return `<div class="kpis">
+   <div class="kpi"><div class="rot">Avaliações</div><div class="val">${int(s.n)}</div><div class="var">${a?dif(s.n,a.n)+' <span class="suave">vs '+esc(rotAnt)+'</span>':'<span class="suave">no período</span>'}</div></div>
+   <div class="kpi"><div class="rot">Conformidade</div><div class="val" style="color:${varCor[corConf(s.conf)]}">${pct(s.conf)}</div><div class="var ${tr.cls}">${a?tr.txt+' vs '+esc(rotAnt):'<span class="suave">'+int(s.at)+' atende de '+int(s.at+s.nc)+' itens aplicáveis</span>'}</div></div>
+   <div class="kpi"><div class="rot">Não conformidades</div><div class="val" style="color:var(--vermelho)">${int(s.nc)}</div><div class="var">${a?dif(s.nc,a.nc,true)+' <span class="suave">vs '+esc(rotAnt)+'</span>':'<span class="suave">itens "não atende"</span>'}</div></div>
+   <div class="kpi"><div class="rot">Avaliações 100%</div><div class="val" style="color:var(--verde)">${int(s.c100)}</div><div class="var suave">sem nenhuma não conformidade</div></div>
+   <div class="kpi"><div class="rot">Áreas avaliadas</div><div class="val">${int(s.areas)}</div><div class="var suave">de ${new Set(AV.map(e=>e.z)).size} áreas com histórico</div></div>
+   <div class="kpi"><div class="rot">Não aplicável</div><div class="val">${int(s.na)}</div><div class="var suave">itens fora do cálculo</div></div></div>`;
+}
+function top3(l){
+  const cs=porCriterio(l).filter(c=>c.nao>0).sort((a,b)=>b.nao-a.nao).slice(0,3);
+  if(!cs.length) return '';
+  return `<section class="painel"><h2>Top 3 não conformidades</h2><p class="sub">critérios que mais falharam no período</p><div class="top3">`+cs.map((c,i)=>`<div class="item"><div class="pos-n">${i+1}º lugar</div><div><b>${esc(c.c)}</b></div><div class="num">${int(c.nao)} <span style="font-size:15px">não conformidades</span></div><div class="suave" style="font-size:13px">${pct(c.desvio)} das avaliações</div></div>`).join('')+'</div></section>';
+}
+function tabelaCriterios(l){
+  const cs=porCriterio(l).sort((a,b)=>b.desvio-a.desvio||a.i-b.i), s=est(l);
+  const tAt=cs.reduce((t,c)=>t+c.at,0), tN=cs.reduce((t,c)=>t+c.nao,0), tX=cs.reduce((t,c)=>t+c.na,0);
+  return `<section class="painel"><h2>Detalhamento por critério</h2><p class="sub">20 critérios do check list · % desvio = avaliações com "não atende" no critério / avaliações do período x 100</p><div class="tabela-wrap"><table><thead><tr><th class="txt">Critério</th><th>Atende</th><th>Não atende</th><th>Não aplicável</th><th>Conformidade</th><th>% Desvio</th></tr></thead><tbody>`+
+   cs.map(c=>`<tr><td class="txt">${esc(c.c)}</td><td>${int(c.at)}</td><td>${int(c.nao)}</td><td>${int(c.na)}</td><td>${pct((c.at+c.nao)?c.at/(c.at+c.nao)*100:null)}</td><td><span class="tag ${tagDesvio(c.desvio)}">${pct(c.desvio)}</span></td></tr>`).join('')+
+   `<tr class="total"><td class="txt">TOTAL</td><td>${int(tAt)}</td><td>${int(tN)}</td><td>${int(tX)}</td><td>${pct(s.conf)}</td><td>${pct(s.n?tN/(s.n*20)*100:null)}</td></tr></tbody></table></div></section>`;
+}
+function cartao(e){
+  const nc=[...e.r].map((x,i)=>x==='N'?ITENS[i]:null).filter(Boolean), cor=corConf(e.conf);
+  return `<div class="cartao ${cor}"><div class="l1"><span class="suave">${dBR(e.dia)} · ${e.h}</span><span class="nota" style="color:${varCor[cor]}">${e.conf==null?'-':Math.round(e.conf)+'%'}</span></div>
+   <div class="det"><b>${esc(e.z)}</b> · ${esc(e.a)}</div><div class="det"><b>Não conformidades:</b> ${nc.length?esc(nc.join(', ')):'nenhuma'}</div>
+   <div class="det"><a href="${CONFIG.boardUrl+e.id}" target="_blank" rel="noopener">Ver no monday${e.f?' ('+e.f+' fotos)':''}</a></div></div>`;
+}
+function vazio(msg){ return `<div class="vazio"><p>${msg}</p><button class="btn" type="button" data-acao="limpar">Limpar filtros</button></div>`; }
+
+/* ===================== Abas ===================== */
+const ABAS=[
+ {id:'hoje',nome:'Hoje',frase:'Avaliações do dia, comparadas com o último dia avaliado e com o mês.',filtroMes:false},
+ {id:'geral',nome:'Geral',frase:'Visão consolidada do período escolhido nos filtros.',filtroMes:true},
+ {id:'evolucao',nome:'Evolução',frase:'Conformidade mês a mês e dia a dia, com a direção da tendência.',filtroMes:false},
+ {id:'pareto',nome:'Pareto e critérios',frase:'Quais critérios concentram as não conformidades.',filtroMes:true},
+ {id:'ranking',nome:'Ranking de áreas',frase:'Áreas agrupadas pela faixa de conformidade, com a última avaliação de cada uma.',filtroMes:true},
+ {id:'avaliacoes',nome:'Avaliações',frase:'Todas as avaliações registradas, com observações e link para as fotos no monday.',filtroMes:true},
+ {id:'metodo',nome:'Metodologia',frase:'Fonte dos dados e regras de cálculo.',filtroMes:false}
+];
+let abaAtual='hoje', pagina=1;
+try{ const a=localStorage.getItem('lle-5s-aba'); if(ABAS.some(x=>x.id===a)) abaAtual=a; }catch(e){}
+
+function rHoje(){
+  const H=hojeISO(), l=base(true);
+  const dias=[...new Set(l.map(e=>e.dia))].sort(); const ref=dias.includes(H)?H:dias[dias.length-1];
+  if(!ref) return vazio('Nenhuma avaliação para os filtros escolhidos.');
+  const dia=l.filter(e=>e.dia===ref), antDia=dias.filter(d=>d<ref).pop(), ant=antDia?l.filter(e=>e.dia===antDia):null;
+  const T=est(dia), A=ant?est(ant):null, tr=tendencia(T.conf,A&&A.conf);
+  const ym=ref.slice(0,7), M=l.filter(e=>e.ym===ym && e.dia<=ref);
+  const meses=[...new Set(l.map(e=>e.ym))].sort(), ymAnt=meses[meses.indexOf(ym)-1];
+  const MA=ymAnt?l.filter(e=>e.ym===ymAnt && e.dia.slice(8)<=ref.slice(8)):null;
+  const abaixo=dia.filter(e=>e.conf!=null&&e.conf<CONFIG.faixaAmarela);
+  const avals=[...new Set(dia.map(e=>e.a))].join(' e ');
+  let h='';
+  if(ref!==H) h+=`<div class="aviso"><b>Ainda não há avaliações hoje (${dBR(H)}).</b>Mostrando o último dia avaliado: ${dBR(ref)}.</div>`;
+  h+=`<div class="aviso ${abaixo.length?'atencao':'sucesso'}"><b>Resumo do dia ${dBR(ref)}</b>${int(T.n)} avaliação(ões) feita(s) por ${esc(avals)}, conformidade de ${pct(T.conf)} — ${tr.txt}${antDia?' em relação a '+dBR(antDia)+' ('+pct(A.conf)+')':''}. ${abaixo.length?abaixo.length+' área(s) abaixo de '+CONFIG.faixaAmarela+'%: '+abaixo.map(e=>esc(e.z)+' ('+Math.round(e.conf)+'%)').join(', ')+'.':'Nenhuma área abaixo de '+CONFIG.faixaAmarela+'%.'}</div>`;
+  h+=kpis(dia,ant,antDia?dDM(antDia):'');
+  h+=`<section class="painel"><h2>Avaliações do dia</h2><p class="sub">ordem de horário</p><div class="cartoes">${dia.slice().sort((a,b)=>a.h.localeCompare(b.h)).map(cartao).join('')}</div></section>`;
+  h+=`<section class="painel"><h2>Não conformidades por critério no dia</h2><p class="sub">quantidade e participação no total do dia</p>${barrasCriterio(dia)}</section>`;
+  h+=`<section class="painel"><h2>Resumo de ${mesRot(ym)} até ${dDM(ref)}</h2><p class="sub">comparado com o mesmo intervalo de ${ymAnt?mesRot(ymAnt):'mês anterior (sem dados)'}</p></section>`;
+  h+=kpis(M,MA&&MA.length?MA:null,ymAnt?mes3(ymAnt):'');
+  return h;
+}
+function anterior(l){ // período anterior equivalente ao filtro de mês
+  if(!F.mes) return [null,''];
+  const [y,m]=F.mes.split('-').map(Number); const d=new Date(y,m-2,1); const ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const H=hojeISO(); let ant=base(true).filter(e=>e.ym===ym);
+  if(F.mes===H.slice(0,7)) ant=ant.filter(e=>e.dia.slice(8)<=H.slice(8)); // mês corrente: compara o mesmo intervalo de dias
+  return [ant.length?ant:null, mes3(ym)];
+}
+function rGeral(){
+  const l=base(); if(!l.length) return vazio('Nenhuma avaliação para os filtros escolhidos.');
+  const [ant,rot]=anterior(l);
+  return kpis(l,ant,rot)+top3(l)+
+   `<section class="painel"><h2>Conformidade por área</h2><p class="sub">ordem decrescente · linhas tracejadas em ${CONFIG.faixaVerde}% e ${CONFIG.faixaAmarela}%</p>${quadro('Conformidade por área',graficoSetores(l))}</section>`+
+   `<div class="grade2 bloco"><section class="painel"><h2>Ranking de não conformidades por critério</h2><p class="sub">top 10</p>${barrasCriterio(l,10)}</section>`+
+   `<section class="painel"><h2>Avaliações por dia da semana</h2><p class="sub">frequência</p>${quadro('Avaliações por dia da semana',graficoSemana(l))}</section></div>`+
+   tipoComparativo(l)+tabelaCriterios(l);
+}
+function tipoComparativo(l){
+  const tipos=['Ruas','Docas','Demais áreas'].map(t=>({t,...est(l.filter(e=>tipoArea(e.z)===t))})).filter(x=>x.n);
+  return `<section class="painel"><h2>Comparativo por tipo de área</h2><p class="sub">ruas, docas e demais áreas</p><div class="kpis" style="margin:0">`+
+   tipos.map(x=>`<div class="kpi"><div class="rot">${x.t}</div><div class="val" style="color:${varCor[corConf(x.conf)]}">${pct(x.conf)}</div><div class="var suave">${int(x.n)} avaliações · ${int(x.nc)} não conformidades</div></div>`).join('')+'</div></section>';
+}
+function rEvolucao(){
+  const l=base(true); if(!l.length) return vazio('Nenhuma avaliação para os filtros escolhidos.');
+  const meses=[...new Set(l.map(e=>e.ym))].sort(), H=hojeISO();
+  const pm=meses.map(m=>{const s=est(l.filter(e=>e.ym===m)); return {rot:mes3(m),sub:s.n+' aval.',v:s.conf,s,m};});
+  const ym=F.mes||meses[meses.length-1];
+  const dias=[...new Set(l.filter(e=>e.ym===ym).map(e=>e.dia))].sort();
+  const pd=dias.map(d=>{const s=est(l.filter(e=>e.dia===d)); return {rot:dDM(d),sub:s.n+' aval.',v:s.conf};});
+  let rows=pm.map((p,i)=>{const tr=i?tendencia(p.v,pm[i-1].v):{txt:'-',cls:'suave'};
+    return `<tr><td class="txt">${mesRot(p.m)}${p.m===H.slice(0,7)?' (parcial)':''}</td><td>${int(p.s.n)}</td><td><span class="tag ${corConf(p.v)}">${pct(p.v)}</span></td><td>${int(p.s.nc)}</td><td>${p.s.n?nf2.format(p.s.nc/p.s.n):'-'}</td><td>${int(p.s.c100)}</td><td class="${tr.cls}">${tr.txt}</td></tr>`;}).join('');
+  const T=est(l);
+  rows+=`<tr class="total"><td class="txt">TOTAL</td><td>${int(T.n)}</td><td>${pct(T.conf)}</td><td>${int(T.nc)}</td><td>${T.n?nf2.format(T.nc/T.n):'-'}</td><td>${int(T.c100)}</td><td>-</td></tr>`;
+  return `<section class="painel"><h2>Evolução mensal da conformidade</h2><p class="sub">${meses.includes(H.slice(0,7))?mesRot(H.slice(0,7))+' parcial, até '+dBR(H):'meses completos'}</p>${quadro('Evolução mensal da conformidade',graficoLinha(pm))}</section>`+
+   `<section class="painel"><h2>Evolução diária · ${mesRot(ym)}</h2><p class="sub">conformidade de cada dia avaliado${F.mes?'':' · escolha outro mês no filtro Período'}</p>${quadro('Evolução diária · '+mesRot(ym),graficoLinha(pd))}</section>`+
+   `<section class="painel"><h2>Tabela comparativa mensal</h2><p class="sub">tendência = diferença de conformidade para o mês anterior (estável quando a variação é menor que 1 p.p.)</p><div class="tabela-wrap"><table><thead><tr><th class="txt">Mês</th><th>Avaliações</th><th>Conformidade</th><th>Não conformidades</th><th>NC por avaliação</th><th>Avaliações 100%</th><th>Tendência vs mês anterior</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+function rPareto(){
+  const l=base(); if(!l.length) return vazio('Nenhuma avaliação para os filtros escolhidos.');
+  const cs=porCriterio(l).filter(c=>c.nao>0).sort((a,b)=>b.nao-a.nao), tot=cs.reduce((t,c)=>t+c.nao,0); let ac=0;
+  const rows=cs.map((c,i)=>{ac+=c.nao; return `<tr><td>${i+1}</td><td class="txt">${esc(c.c)}</td><td>${int(c.nao)}</td><td>${pct(c.nao/tot*100)}</td><td>${pct(ac/tot*100)}</td><td><span class="tag ${tagDesvio(c.desvio)}">${pct(c.desvio)}</span></td></tr>`;}).join('');
+  const area=porArea(l).sort((a,b)=>ordArea(a.z,b.z));
+  const crit=porCriterio(l).map(c=>c.i);
+  const calor=ITENS.map((c,i)=>{ const cel=area.map(a=>{const n=l.filter(e=>e.z===a.z&&e.r[i]==='N').length; const t=l.filter(e=>e.z===a.z).length; const p=t?n/t:0;
+      return `<td style="${n?`background:rgba(192,57,43,${(0.12+p*0.88).toFixed(2)});color:${p>.45?'#FFFFFF':'inherit'}`:''}" title="${esc(a.z)} · ${esc(c)}: ${n} de ${t}">${n||'-'}</td>`;}).join('');
+    return `<tr><td class="txt">${esc(c)}</td>${cel}</tr>`; }).join('');
+  return top3(l)+`<section class="painel"><h2>Análise de Pareto</h2><p class="sub">top 10 critérios · barras = quantidade de não conformidades, linha amarela = % acumulado, tracejado vermelho = 80%</p>${quadro('Análise de Pareto',graficoPareto(l))}</section>`+
+   `<section class="painel"><h2>Detalhamento completo</h2><p class="sub">critérios com não conformidade no período</p><div class="tabela-wrap"><table><thead><tr><th>#</th><th class="txt">Critério</th><th>Não conformidades</th><th>% do total</th><th>% acumulado</th><th>% Desvio</th></tr></thead><tbody>${rows}<tr class="total"><td></td><td class="txt">TOTAL</td><td>${int(tot)}</td><td>${tot?'100,00%':'-'}</td><td>-</td><td>-</td></tr></tbody></table></div></section>`+
+   `<section class="painel"><h2>Mapa de calor: critério × área</h2><p class="sub">quantidade de não conformidades · quanto mais forte, maior a frequência na área</p><div class="tabela-wrap"><table class="calor"><thead><tr><th class="txt">Critério</th>${area.map(a=>`<th title="${esc(a.z)}">${esc(sig(a.z))}</th>`).join('')}</tr></thead><tbody>${calor}</tbody></table></div></section>`+
+   tabelaCriterios(l);
+}
+function rRanking(){
+  const l=base(); if(!l.length) return vazio('Nenhuma avaliação para os filtros escolhidos.');
+  const H=hojeISO(), ss=porArea(l).filter(s=>s.conf!=null).sort((a,b)=>b.conf-a.conf);
+  const dias=iso=>Math.round((new Date(H+'T12:00')-new Date(iso.slice(0,10)+'T12:00'))/864e5);
+  const it=s=>`<div class="setor ${corConf(s.conf)}"><div><div class="nome">${esc(s.z)}</div><div class="suave" style="font-size:13px">${esc(tipoArea(s.z))}</div></div><div class="st"><span>${int(s.n)} avaliações</span><span>${int(s.nc)} não conformidades</span><span>última: ${dBR(s.ult)} (${dias(s.ult)} dias corridos)</span><span class="pc" style="color:${varCor[corConf(s.conf)]}">${pct(s.conf)}</span></div></div>`;
+  const g=[['Alta performance (conformidade ≥ '+CONFIG.faixaVerde+'%)',ss.filter(s=>s.conf>=CONFIG.faixaVerde)],['Atenção ('+CONFIG.faixaAmarela+'% a '+(CONFIG.faixaVerde-0.01).toString().replace('.',',')+'%)',ss.filter(s=>s.conf>=CONFIG.faixaAmarela&&s.conf<CONFIG.faixaVerde)],['Crítico (abaixo de '+CONFIG.faixaAmarela+'%)',ss.filter(s=>s.conf<CONFIG.faixaAmarela)]];
+  const T=est(l);
+  const tab=porArea(l).sort((a,b)=>ordArea(a.z,b.z)).map((s,i)=>`<tr><td>${i+1}</td><td class="txt">${esc(s.z)}</td><td class="txt">${esc(tipoArea(s.z))}</td><td>${int(s.n)}</td><td>${int(s.at)}</td><td>${int(s.nc)}</td><td>${int(s.na)}</td><td><span class="tag ${corConf(s.conf)}">${pct(s.conf)}</span></td><td>${dBR(s.ult)}</td></tr>`).join('');
+  return g.map(([t,lst])=>`<section class="painel"><h2>${t} — ${lst.length}</h2><p class="sub">áreas na faixa</p><div class="setores">${lst.map(it).join('')||'<p class="suave">Nenhuma área nesta faixa.</p>'}</div></section>`).join('')+
+   `<section class="painel"><h2>Detalhamento por área</h2><p class="sub">ordem das áreas no CD</p><div class="tabela-wrap"><table><thead><tr><th>#</th><th class="txt">Área</th><th class="txt">Tipo</th><th>Avaliações</th><th>Atende</th><th>Não atende</th><th>Não aplicável</th><th>Conformidade</th><th>Última avaliação</th></tr></thead><tbody>${tab}<tr class="total"><td></td><td class="txt">TOTAL</td><td></td><td>${int(T.n)}</td><td>${int(T.at)}</td><td>${int(T.nc)}</td><td>${int(T.na)}</td><td>${pct(T.conf)}</td><td>-</td></tr></tbody></table></div></section>`;
+}
+function rAvaliacoes(){
+  const l=base().slice().sort((a,b)=>b.d.localeCompare(a.d)); if(!l.length) return vazio('Nenhuma avaliação para os filtros escolhidos.');
+  const np=Math.max(1,Math.ceil(l.length/CONFIG.porPagina)); if(pagina>np) pagina=np;
+  const pg=l.slice((pagina-1)*CONFIG.porPagina,pagina*CONFIG.porPagina), T=est(l);
+  const rows=pg.map(e=>{const nc=[...e.r].map((x,i)=>x==='N'?ITENS[i].replace(/^[\d.]+\s/,'')+(e.o&&e.o[i]?': '+e.o[i]:''):null).filter(Boolean);
+    return `<tr><td>${dBR(e.dia)}</td><td>${e.h}</td><td class="txt">${esc(e.z)}</td><td class="txt">${esc(e.a)}</td><td>${int(e.at)}</td><td>${int(e.nc)}</td><td>${int(e.na)}</td><td><span class="tag ${corConf(e.conf)}">${e.conf==null?'-':pct(e.conf)}</span></td><td class="txt" style="min-width:260px">${nc.length?esc(nc.join(' · ')):'-'}${e.g?'<br><i>'+esc(e.g)+'</i>':''}</td><td><a href="${CONFIG.boardUrl+e.id}" target="_blank" rel="noopener">Ver</a></td></tr>`;}).join('');
+  const bt=[]; for(let i=1;i<=np;i++){ if(i===1||i===np||Math.abs(i-pagina)<=2) bt.push(`<button type="button" data-pag="${i}" ${i===pagina?'aria-current="true"':''}>${i}</button>`); else if(bt[bt.length-1]!=='…') bt.push('…'); }
+  return `<section class="painel"><h2>Avaliações registradas</h2><p class="sub">mais recentes primeiro · "Ver" abre o registro no monday (fotos e assinatura)</p><div class="tabela-wrap"><table><thead><tr><th>Data</th><th>Hora</th><th class="txt">Área</th><th class="txt">Avaliador</th><th>Atende</th><th>Não atende</th><th>Não aplicável</th><th>Conformidade</th><th class="txt">Não conformidades e observações</th><th>Registro</th></tr></thead><tbody>${rows}<tr class="total"><td class="txt" colspan="4">TOTAL (${int(T.n)} avaliações)</td><td>${int(T.at)}</td><td>${int(T.nc)}</td><td>${int(T.na)}</td><td>${pct(T.conf)}</td><td></td><td></td></tr></tbody></table></div>
+   <div class="rodape-tab"><span>Mostrando ${pg.length} de ${int(l.length)}</span><div class="pag">${bt.map(b=>b==='…'?'<span style="padding:4px">…</span>':b).join('')}</div></div></section>`;
+}
+function rMetodo(){
+  const nomes=[...new Set(AV.map(e=>e.a))].sort();
+  return `<section class="painel"><h2>Fonte dos dados</h2><p style="margin-top:8px">Board monday <a href="https://redeinov.monday.com/boards/18417522923" target="_blank" rel="noopener">FOR-5S-001 – Check list 5S – Avaliação diária</a>. Uma GitHub Action lê o board a cada 15 minutos e grava o arquivo data.json no repositório; esta página relê o arquivo a cada ${CONFIG.recarregarMin} minutos, sem precisar atualizar.</p>
+  <p style="margin-top:8px">Base atual: ${int(AV.length)} avaliações, de ${AV.length?dBR(AV[0].dia):'-'} a ${AV.length?dBR(AV[AV.length-1].dia):'-'}. Avaliadores: ${esc(nomes.join(', '))}.</p></section>
+  <section class="painel"><h2>Regras de cálculo</h2><div class="tabela-wrap" style="margin-top:8px"><table><thead><tr><th class="txt">Indicador</th><th class="txt">Fórmula</th></tr></thead><tbody>
+   <tr><td class="txt">Conformidade</td><td class="txt">itens "Atende" / (itens "Atende" + itens "Não atende") x 100. "Não aplicável" fica fora da conta.</td></tr>
+   <tr><td class="txt">Não conformidades</td><td class="txt">quantidade de itens marcados "Não atende".</td></tr>
+   <tr><td class="txt">Avaliações 100%</td><td class="txt">avaliações sem nenhum item "Não atende".</td></tr>
+   <tr><td class="txt">% Desvio do critério</td><td class="txt">avaliações com "Não atende" no critério / avaliações do período x 100.</td></tr>
+   <tr><td class="txt">Tendência</td><td class="txt">conformidade do período − conformidade do período anterior equivalente; estável quando a diferença é menor que 1 p.p.</td></tr>
+   <tr><td class="txt">Faixas de cor</td><td class="txt">verde ≥ ${CONFIG.faixaVerde}%; amarelo de ${CONFIG.faixaAmarela}% a ${CONFIG.faixaVerde}%; vermelho abaixo de ${CONFIG.faixaAmarela}%.</td></tr>
+   <tr><td class="txt">Dias desde a última avaliação</td><td class="txt">contados em dias corridos.</td></tr>
+  </tbody></table></div></section>
+  <div class="aviso atencao"><b>Diferença para a coluna % Conformidade do monday</b>A fórmula do board divide por 20 e conta "Não aplicável" como falha. Este painel exclui o "Não aplicável", por isso os percentuais aqui são maiores.</div>`;
+}
+const RENDER={hoje:rHoje,geral:rGeral,evolucao:rEvolucao,pareto:rPareto,ranking:rRanking,avaliacoes:rAvaliacoes,metodo:rMetodo};
+
+/* ===================== Interface ===================== */
+const $=s=>document.querySelector(s); const fMes=$('#fMes'),fTipo=$('#fTipo'),fArea=$('#fArea'),fAval=$('#fAval');
+function abasHTML(){
+  const H=hojeISO(), crit=AV.filter(e=>e.dia===H&&e.conf!=null&&e.conf<CONFIG.faixaAmarela).length;
+  $('#abas').innerHTML=ABAS.map(a=>`<button class="aba" role="tab" type="button" data-aba="${a.id}" aria-selected="${a.id===abaAtual}">${a.nome}${a.id==='hoje'&&crit?` <span class="pilula" title="Áreas abaixo de ${CONFIG.faixaAmarela}% hoje">${crit}</span>`:''}</button>`).join('');
+}
+function render(){
+  if(!BASE) return;
+  const a=ABAS.find(x=>x.id===abaAtual); gid=0; for(const k in GRAF) delete GRAF[k];
+  $('#titulo').textContent=a.nome==='Hoje'?'Painel 5S · Hoje':a.nome; $('#frase').textContent=a.frase;
+  $('#painelFiltros').classList.toggle('oculto',a.id==='metodo');
+  fMes.disabled=!a.filtroMes; fMes.parentElement.style.opacity=a.filtroMes?'':'.5';
+  fMes.title=a.filtroMes?'':'Esta aba não usa o filtro de período';
+  abasHTML(); $('#conteudo').innerHTML=RENDER[a.id]();
+}
+function tema(t){ document.documentElement.setAttribute('data-tema',t); try{localStorage.setItem('lle-tema',t)}catch(e){}
+  document.querySelectorAll('[data-tema-btn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.temaBtn===t)); }
+tema(document.documentElement.getAttribute('data-tema'));
+document.querySelectorAll('[data-tema-btn]').forEach(b=>b.onclick=()=>tema(b.dataset.temaBtn));
+let tNotif; function notificar(m){ const n=$('#notif'); n.textContent=m; n.classList.add('vis'); clearTimeout(tNotif); tNotif=setTimeout(()=>n.classList.remove('vis'),2500); }
+function limpar(){ F.mes='';F.tipo='';F.area='';F.aval=''; pagina=1; montarFiltros(); render(); notificar('Filtros limpos.'); }
+$('#btnLimpar').onclick=limpar;
+[['mes',fMes],['tipo',fTipo],['area',fArea],['aval',fAval]].forEach(([k,el])=>el.onchange=()=>{F[k]=el.value; pagina=1; if(k==='tipo') montarFiltros(); render();});
+document.addEventListener('click',ev=>{
+  const ab=ev.target.closest('[data-aba]'); if(ab){ abaAtual=ab.dataset.aba; pagina=1; try{localStorage.setItem('lle-5s-aba',abaAtual)}catch(e){} render(); return; }
+  const pg=ev.target.closest('[data-pag]'); if(pg){ pagina=+pg.dataset.pag; render(); return; }
+  if(ev.target.closest('[data-acao="limpar"]')){ limpar(); return; }
+  const g=ev.target.closest('[data-graf]'); if(g) abrir(g.dataset.graf);
+});
+document.addEventListener('keydown',ev=>{ if(ev.key==='Escape') fechar(); const g=ev.target.closest&&ev.target.closest('[data-graf]'); if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();abrir(g.dataset.graf);} });
+function abrir(id){ const g=GRAF[id]; if(!g) return; $('#janelaTit').textContent=g.titulo; $('#janelaCorpo').innerHTML=g.svg; $('#janela').classList.add('aberta'); $('#janela').setAttribute('aria-hidden','false'); $('#janelaFechar').focus(); }
+function fechar(){ $('#janela').classList.remove('aberta'); $('#janela').setAttribute('aria-hidden','true'); }
+$('#janelaFechar').onclick=fechar; $('#janela').onclick=ev=>{ if(ev.target.id==='janela') fechar(); };
+
+/* ===================== Leitura da base ===================== */
+function status(cls,txt){ $('#statusBase').innerHTML=`<span class="ponto ${cls}"></span><span>${txt}</span>`; }
+async function carregar(){
+  let d=null;
+  for(const u of CONFIG.urls){ try{ const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}); if(r.ok){ d=await r.json(); break; } }catch(e){} }
+  const av=$('#avisos');
+  if(!d){ if(!BASE){ status('erro','Base indisponível'); av.innerHTML=`<div class="aviso erro"><b>Não foi possível ler a base.</b>Confira a conexão e recarregue a página. Se persistir, verifique se a Action "Atualizar dados do monday" rodou no GitHub.</div>`; $('#conteudo').innerHTML=''; } return; }
+  if(BASE&&d.atualizado===BASE.atualizado) return; BASE=d; prep(d);
+  const at=new Date(d.atualizado), hh=at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), hojeBase=at.toDateString()===new Date().toDateString();
+  const atras=(Date.now()-at)/36e5>CONFIG.baseAtrasadaHoras;
+  status(atras?'alerta':'', hojeBase?`Base atualizada hoje às ${hh}`:`Base atualizada em ${at.toLocaleDateString('pt-BR')} às ${hh}`);
+  av.innerHTML=(d.teste?`<div class="aviso atencao"><b>Dados de teste.</b>Este arquivo não veio do monday. Rode a Action para carregar as avaliações reais.</div>`:'')+
+    (atras?`<div class="aviso atencao"><b>A base não é atualizada há mais de ${CONFIG.baseAtrasadaHoras} horas.</b>Confira a aba Actions do repositório no GitHub e o segredo MONDAY_TOKEN.</div>`:'');
+  montarFiltros(); render();
+}
+carregar(); setInterval(carregar, CONFIG.recarregarMin*60000);
+</script>
+</body>
+</html>
