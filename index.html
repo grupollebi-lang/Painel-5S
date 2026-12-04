@@ -381,8 +381,7 @@ const ABAS=[
  {id:'evolucao',nome:'Evolução',frase:'Conformidade mês a mês e dia a dia, com a direção da tendência.',filtroMes:false},
  {id:'pareto',nome:'Pareto e critérios',frase:'Quais critérios concentram as não conformidades.',filtroMes:true},
  {id:'ranking',nome:'Ranking de áreas',frase:'Áreas agrupadas pela faixa de conformidade, com a última avaliação de cada uma.',filtroMes:true},
- {id:'avaliacoes',nome:'Avaliações',frase:'Todas as avaliações registradas, com observações e link para as fotos no monday.',filtroMes:true},
- {id:'metodo',nome:'Metodologia',frase:'Fonte dos dados e regras de cálculo.',filtroMes:false}
+ {id:'avaliacoes',nome:'Avaliações',frase:'Todas as avaliações registradas, com observações e link para as fotos no monday.',filtroMes:true}
 ];
 let abaAtual='hoje', pagina=1;
 try{ const a=localStorage.getItem('lle-5s-aba'); if(ABAS.some(x=>x.id===a)) abaAtual=a; }catch(e){}
