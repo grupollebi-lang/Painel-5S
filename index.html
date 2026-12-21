@@ -210,6 +210,9 @@ const CONFIG = {
   porPagina: 20
 };
 const SIGLA = {'Ruas 1 e 2':'R1-2','Ruas 3 e 4':'R3-4','Ruas 5 e 6':'R5-6','Ruas 7 e 8':'R7-8','Ruas 9 e 10':'R9-10','Ruas 11 e 12':'R11-12','Ruas 13 e 14':'R13-14','Ruas 15 e 16':'R15-16','Ruas 17 e 18':'R17-18','Ruas 19 e 20':'R19-20','Ruas 21 e 22':'R21-22','Ruas 23 e 24':'R23-24','Ruas 25 e 26':'R25-26','Ruas 27 e 28':'R27-28','Docas 1 -10':'D1-10','Docas 11 - 20':'D11-20','Docas 21 - 24':'D21-24','Docas 25 - 35':'D25-35','Docas 36 - 40':'D36-40','Docas 37 - 48':'D37-48','Caixas de Água':'Cx Água','Área Externa':'Área Ext.','Carregamento de Baterias':'Baterias'};
+// Nome da não conformidade (o problema encontrado) para cada critério do check list FOR-5S-001
+const NC_NOME = {'1.1':'Falta de limpeza e organização','1.2':'Resíduos soltos','1.3':'Máquinas fora do local','1.4':'Pallets desalinhados','1.5':'Fluxo obstruído','1.6':'Produto fora do endereço','1.7':'Materiais avariados','1.8':'Materiais vencidos','1.9':'Fora do padrão de armazenagem','1.10':'Véu de noiva','1.11':'Materiais sem identificação','1.12':'Pallets instáveis','1.13':'Empilhamento acima do máximo','1.14':'Equipamentos inaptos','1.15':'Iluminação inadequada','1.16':'Estruturas danificadas','1.17':'Pallets danificados','1.18':'Vazamentos','1.19':'Indícios de pragas','1.20':'Riscos de acidente'};
+const ncNome = c => { const m=String(c).match(/^(\d+\.\d+)\s/); return m&&NC_NOME[m[1]] ? m[1]+' '+NC_NOME[m[1]] : c; };
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const MES3 = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const DIAS = ['dom','seg','ter','qua','qui','sex','sáb'];
@@ -247,7 +250,7 @@ function est(l){
 }
 function porCriterio(l){
   return ITENS.map((c,i)=>{ let at=0,nao=0,na=0; l.forEach(e=>{const x=e.r[i]; if(x==='A')at++; else if(x==='N')nao++; else if(x==='X')na++;});
-    return {c,i,at,nao,na,desvio:l.length?nao/l.length*100:0}; });
+    return {c,n:ncNome(c),i,at,nao,na,desvio:(at+nao)?nao/(at+nao)*100:0}; });
 }
 function porArea(l){ const m={}; l.forEach(e=>(m[e.z]=m[e.z]||[]).push(e));
   return Object.entries(m).map(([z,ll])=>({z,...est(ll),ult:ll.reduce((u,e)=>e.d>u?e.d:u,'')})); }
@@ -314,7 +317,7 @@ function barrasCriterio(l,top){
   if(!cs.length) return '<p class="suave">Nenhuma não conformidade no período.</p>';
   const tot=cs.reduce((t,c)=>t+c.nao,0)||1, max=cs[0].nao;
   return '<div class="barras">'+cs.map(c=>{const sh=c.nao/est(l).nc*100;
-    return `<div class="lin"><span>${esc(c.c)}</span><div class="trilho"><div class="enc" style="width:${c.nao/max*100}%;background:${sh>=10?'var(--vermelho)':sh>=5?'var(--amarelo)':'var(--azul)'}"></div></div><span class="v">${int(c.nao)} (${nf1.format(sh)}%)</span></div>`;}).join('')+'</div>';
+    return `<div class="lin"><span>${esc(c.n)}</span><div class="trilho"><div class="enc" style="width:${c.nao/max*100}%;background:${sh>=10?'var(--vermelho)':sh>=5?'var(--amarelo)':'var(--azul)'}"></div></div><span class="v">${int(c.nao)} (${nf1.format(sh)}%)</span></div>`;}).join('')+'</div>';
 }
 function graficoPareto(l){
   const cs=porCriterio(l).filter(c=>c.nao>0).sort((a,b)=>b.nao-a.nao).slice(0,10);
@@ -326,8 +329,8 @@ function graficoPareto(l){
   for(let t=0;t<=100;t+=20) g+=`<line class="gl" x1="${x0}" x2="${x1}" y1="${yp(t)}" y2="${yp(t)}"/><text class="eixo" x="${x1+8}" y="${yp(t)+4}">${t}%</text><text class="eixo" x="${x0-8}" y="${yp(t)+4}" text-anchor="end">${Math.round(max*t/100)}</text>`;
   let ac=0; const pts=[];
   cs.forEach((c,i)=>{ const cx=x0+st*i+st/2; ac+=c.nao; const p=ac/tot*100; pts.push([cx,yp(p),p]);
-    g+=`<rect x="${cx-bw/2}" y="${y(c.nao)}" width="${bw}" height="${y0-y(c.nao)}" rx="2" style="fill:var(--azul)"><title>${esc(c.c)}: ${c.nao}</title></rect><text x="${cx}" y="${y(c.nao)-5}" text-anchor="middle" font-size="12" font-weight="700">${c.nao}</text>`;
-    g+=`<text class="eixo" x="${cx}" y="${y0+14}" text-anchor="end" transform="rotate(-35 ${cx} ${y0+14})">${esc(c.c)}</text>`; });
+    g+=`<rect x="${cx-bw/2}" y="${y(c.nao)}" width="${bw}" height="${y0-y(c.nao)}" rx="2" style="fill:var(--azul)"><title>${esc(c.n)}: ${c.nao}</title></rect><text x="${cx}" y="${y(c.nao)-5}" text-anchor="middle" font-size="12" font-weight="700">${c.nao}</text>`;
+    g+=`<text class="eixo" x="${cx}" y="${y0+14}" text-anchor="end" transform="rotate(-35 ${cx} ${y0+14})">${esc(c.n)}</text>`; });
   g+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" style="stroke:var(--amarelo)" stroke-width="3"/>`;
   pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" style="fill:var(--amarelo)"><title>Acumulado: ${pct(p[2])}</title></circle>`);
   g+=`<line x1="${x0}" x2="${x1}" y1="${yp(80)}" y2="${yp(80)}" style="stroke:var(--vermelho)" stroke-dasharray="5 5" stroke-width="1.5"/>`;
@@ -357,12 +360,12 @@ function kpis(l,ant,rotAnt){
 function top3(l){
   const cs=porCriterio(l).filter(c=>c.nao>0).sort((a,b)=>b.nao-a.nao).slice(0,3);
   if(!cs.length) return '';
-  return `<section class="painel"><h2>Top 3 não conformidades</h2><p class="sub">critérios que mais falharam no período</p><div class="top3">`+cs.map((c,i)=>`<div class="item"><div class="pos-n">${i+1}º lugar</div><div><b>${esc(c.c)}</b></div><div class="num">${int(c.nao)} <span style="font-size:15px">não conformidades</span></div><div class="suave" style="font-size:13px">${pct(c.desvio)} das avaliações</div></div>`).join('')+'</div></section>';
+  return `<section class="painel"><h2>Top 3 não conformidades</h2><p class="sub">problemas mais encontrados no período</p><div class="top3">`+cs.map((c,i)=>`<div class="item"><div class="pos-n">${i+1}º lugar</div><div><b>${esc(c.n)}</b></div><div class="num">${int(c.nao)} <span style="font-size:15px">não conformidades</span></div><div class="suave" style="font-size:13px">${pct(c.desvio)} das avaliações aplicáveis</div></div>`).join('')+'</div></section>';
 }
 function tabelaCriterios(l){
   const cs=porCriterio(l).sort((a,b)=>b.desvio-a.desvio||a.i-b.i), s=est(l);
   const tAt=cs.reduce((t,c)=>t+c.at,0), tN=cs.reduce((t,c)=>t+c.nao,0), tX=cs.reduce((t,c)=>t+c.na,0);
-  return `<section class="painel"><h2>Detalhamento por critério</h2><p class="sub">20 critérios do check list · % desvio = avaliações com "não atende" no critério / avaliações do período x 100</p><div class="tabela-wrap"><table><thead><tr><th class="txt">Critério</th><th>Atende</th><th>Não atende</th><th>Não aplicável</th><th>Conformidade</th><th>% Desvio</th></tr></thead><tbody>`+
+  return `<section class="painel"><h2>Detalhamento por critério</h2><p class="sub">20 critérios do check list · % desvio = "não atende" no critério / ("atende" + "não atende") x 100 · "não aplicável" fica fora da conta</p><div class="tabela-wrap"><table><thead><tr><th class="txt">Critério</th><th>Atende</th><th>Não atende</th><th>Não aplicável</th><th>Conformidade</th><th>% Desvio</th></tr></thead><tbody>`+
    cs.map(c=>`<tr><td class="txt">${esc(c.c)}</td><td>${int(c.at)}</td><td>${int(c.nao)}</td><td>${int(c.na)}</td><td>${pct((c.at+c.nao)?c.at/(c.at+c.nao)*100:null)}</td><td><span class="tag ${tagDesvio(c.desvio)}">${pct(c.desvio)}</span></td></tr>`).join('')+
    `<tr class="total"><td class="txt">TOTAL</td><td>${int(tAt)}</td><td>${int(tN)}</td><td>${int(tX)}</td><td>${pct(s.conf)}</td><td>${pct(s.n?tN/(s.n*20)*100:null)}</td></tr></tbody></table></div></section>`;
 }
@@ -446,15 +449,15 @@ function rEvolucao(){
 function rPareto(){
   const l=base(); if(!l.length) return vazio('Nenhuma avaliação para os filtros escolhidos.');
   const cs=porCriterio(l).filter(c=>c.nao>0).sort((a,b)=>b.nao-a.nao), tot=cs.reduce((t,c)=>t+c.nao,0); let ac=0;
-  const rows=cs.map((c,i)=>{ac+=c.nao; return `<tr><td>${i+1}</td><td class="txt">${esc(c.c)}</td><td>${int(c.nao)}</td><td>${pct(c.nao/tot*100)}</td><td>${pct(ac/tot*100)}</td><td><span class="tag ${tagDesvio(c.desvio)}">${pct(c.desvio)}</span></td></tr>`;}).join('');
+  const rows=cs.map((c,i)=>{ac+=c.nao; return `<tr><td>${i+1}</td><td class="txt">${esc(c.n)}</td><td>${int(c.nao)}</td><td>${pct(c.nao/tot*100)}</td><td>${pct(ac/tot*100)}</td><td><span class="tag ${tagDesvio(c.desvio)}">${pct(c.desvio)}</span></td></tr>`;}).join('');
   const area=porArea(l).sort((a,b)=>ordArea(a.z,b.z));
   const crit=porCriterio(l).map(c=>c.i);
   const calor=ITENS.map((c,i)=>{ const cel=area.map(a=>{const n=l.filter(e=>e.z===a.z&&e.r[i]==='N').length; const t=l.filter(e=>e.z===a.z).length; const p=t?n/t:0;
-      return `<td style="${n?`background:rgba(192,57,43,${(0.12+p*0.88).toFixed(2)});color:${p>.45?'#FFFFFF':'inherit'}`:''}" title="${esc(a.z)} · ${esc(c)}: ${n} de ${t}">${n||'-'}</td>`;}).join('');
-    return `<tr><td class="txt">${esc(c)}</td>${cel}</tr>`; }).join('');
-  return top3(l)+`<section class="painel"><h2>Análise de Pareto</h2><p class="sub">top 10 critérios · barras = quantidade de não conformidades, linha amarela = % acumulado, tracejado vermelho = 80%</p>${quadro('Análise de Pareto',graficoPareto(l))}</section>`+
-   `<section class="painel"><h2>Detalhamento completo</h2><p class="sub">critérios com não conformidade no período</p><div class="tabela-wrap"><table><thead><tr><th>#</th><th class="txt">Critério</th><th>Não conformidades</th><th>% do total</th><th>% acumulado</th><th>% Desvio</th></tr></thead><tbody>${rows}<tr class="total"><td></td><td class="txt">TOTAL</td><td>${int(tot)}</td><td>${tot?'100,00%':'-'}</td><td>-</td><td>-</td></tr></tbody></table></div></section>`+
-   `<section class="painel"><h2>Mapa de calor: critério × área</h2><p class="sub">quantidade de não conformidades · quanto mais forte, maior a frequência na área</p><div class="tabela-wrap"><table class="calor"><thead><tr><th class="txt">Critério</th>${area.map(a=>`<th title="${esc(a.z)}">${esc(sig(a.z))}</th>`).join('')}</tr></thead><tbody>${calor}</tbody></table></div></section>`+
+      return `<td style="${n?`background:rgba(192,57,43,${(0.12+p*0.88).toFixed(2)});color:${p>.45?'#FFFFFF':'inherit'}`:''}" title="${esc(a.z)} · ${esc(ncNome(c))}: ${n} de ${t}">${n||'-'}</td>`;}).join('');
+    return `<tr><td class="txt">${esc(ncNome(c))}</td>${cel}</tr>`; }).join('');
+  return top3(l)+`<section class="painel"><h2>Análise de Pareto</h2><p class="sub">top 10 não conformidades · barras = quantidade de não conformidades, linha amarela = % acumulado, tracejado vermelho = 80%</p>${quadro('Análise de Pareto',graficoPareto(l))}</section>`+
+   `<section class="painel"><h2>Detalhamento completo</h2><p class="sub">não conformidades encontradas no período</p><div class="tabela-wrap"><table><thead><tr><th>#</th><th class="txt">Não conformidade</th><th>Não conformidades</th><th>% do total</th><th>% acumulado</th><th>% Desvio</th></tr></thead><tbody>${rows}<tr class="total"><td></td><td class="txt">TOTAL</td><td>${int(tot)}</td><td>${tot?'100,00%':'-'}</td><td>-</td><td>-</td></tr></tbody></table></div></section>`+
+   `<section class="painel"><h2>Mapa de calor: não conformidade × área</h2><p class="sub">quantidade de não conformidades · quanto mais forte, maior a frequência na área</p><div class="tabela-wrap"><table class="calor"><thead><tr><th class="txt">Não conformidade</th>${area.map(a=>`<th title="${esc(a.z)}">${esc(sig(a.z))}</th>`).join('')}</tr></thead><tbody>${calor}</tbody></table></div></section>`+
    tabelaCriterios(l);
 }
 function rRanking(){
@@ -486,7 +489,7 @@ function rMetodo(){
    <tr><td class="txt">Conformidade</td><td class="txt">itens "Atende" / (itens "Atende" + itens "Não atende") x 100. "Não aplicável" fica fora da conta.</td></tr>
    <tr><td class="txt">Não conformidades</td><td class="txt">quantidade de itens marcados "Não atende".</td></tr>
    <tr><td class="txt">Avaliações 100%</td><td class="txt">avaliações sem nenhum item "Não atende".</td></tr>
-   <tr><td class="txt">% Desvio do critério</td><td class="txt">avaliações com "Não atende" no critério / avaliações do período x 100.</td></tr>
+   <tr><td class="txt">% Desvio do critério</td><td class="txt">"Não atende" no critério / ("Atende" + "Não atende") no critério x 100. "Não aplicável" fica fora da conta, igual à conformidade (desvio + conformidade = 100%).</td></tr>
    <tr><td class="txt">Tendência</td><td class="txt">conformidade do período − conformidade do período anterior equivalente; estável quando a diferença é menor que 1 p.p.</td></tr>
    <tr><td class="txt">Faixas de cor</td><td class="txt">verde ≥ ${CONFIG.faixaVerde}%; amarelo de ${CONFIG.faixaAmarela}% a ${CONFIG.faixaVerde}%; vermelho abaixo de ${CONFIG.faixaAmarela}%.</td></tr>
    <tr><td class="txt">Dias desde a última avaliação</td><td class="txt">contados em dias corridos.</td></tr>
